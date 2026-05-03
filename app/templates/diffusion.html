@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Diffusion Models</h2>
+  <p>Control the timestep slider and watch Gaussian noise transform into a generated image — step by step.</p>
+</div>
+
+<div class="content-body">
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>Forward Process (Adding Noise)</h4>
+        <p>Starting from a real image x₀, Gaussian noise is progressively added over T timesteps until the image becomes pure noise. Each step follows a Markov chain with a variance schedule β.</p>
+        <div class="math-block">q(xₜ|xₜ₋₁) = N(xₜ; √(1−βₜ)·xₜ₋₁, βₜI)</div>
+      </div>
+      <div class="theory-card">
+        <h4>Reverse Process (Denoising)</h4>
+        <p>A neural network learns to reverse each noise step — predicting the noise added at each timestep and subtracting it. This gradually recovers a clean image from random noise.</p>
+        <div class="math-block">pθ(xₜ₋₁|xₜ) = N(xₜ₋₁; μθ(xₜ,t), Σθ(xₜ,t))</div>
+      </div>
+      <div class="theory-card">
+        <h4>Training Objective</h4>
+        <p>The model minimizes the difference between the actual noise ε and its prediction εθ. This simple MSE loss enables generation of remarkably detailed images.</p>
+        <div class="math-block">L = E[‖ε − εθ(xₜ, t)‖²]</div>
+      </div>
+      <div class="theory-card">
+        <h4>Modern Impact</h4>
+        <p>Diffusion models power DALL·E, Stable Diffusion, Midjourney, and Sora. They produce higher-quality images than GANs with more stable training and greater diversity.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Dynamic Playground — Denoising Canvas</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group" style="flex:1;">
+          <label for="timestepSlider">Timestep (T)</label>
+          <input type="range" id="timestepSlider" min="0" max="100" value="100" style="flex:1;max-width:400px;" />
+          <span class="value-badge" id="timestepVal">100 (Pure Noise)</span>
+        </div>
+        <div class="toolbar-group">
+          <label for="patternSelect">Target</label>
+          <select id="patternSelect">
+            <option value="circle">Circle</option>
+            <option value="square">Square</option>
+            <option value="star">Star</option>
+            <option value="gradient">Gradient</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btnAutoReverse">▶ Auto Denoise</button>
+        <button class="btn" id="btnDiffReset">↺ Reset</button>
+      </div>
+      <div class="playground-canvas-area" style="flex-direction:column;gap:16px;">
+        <canvas id="diffusionCanvas" width="400" height="400"></canvas>
+        <div style="display:flex;gap:24px;align-items:center;">
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">T=100 Pure Noise</div>
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--accent-red),var(--accent-blue));border-radius:1px;"></div>
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">T=0 Clean Image</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/diffusion.js"></script>
+{% endblock %}

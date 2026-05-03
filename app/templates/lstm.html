@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Long Short-Term Memory</h2>
+  <p>Watch data packets flow through Forget, Input, and Output gates — see memory being written and erased in real time.</p>
+</div>
+
+<div class="content-body">
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>The Memory Problem</h4>
+        <p>Standard RNNs struggle with long sequences due to vanishing gradients. LSTMs solve this with a dedicated <strong>cell state</strong> — a highway that carries information across time steps with minimal interference.</p>
+      </div>
+      <div class="theory-card">
+        <h4>Three Gates</h4>
+        <ul>
+          <li><strong>Forget Gate (fₜ):</strong> Decides what to discard from cell state</li>
+          <li><strong>Input Gate (iₜ):</strong> Decides what new info to store</li>
+          <li><strong>Output Gate (oₜ):</strong> Decides what to expose as hidden state</li>
+        </ul>
+        <div class="math-block">fₜ = σ(Wf·[hₜ₋₁, xₜ] + bf)</div>
+      </div>
+      <div class="theory-card">
+        <h4>Cell State Update</h4>
+        <p>The cell state is updated by first forgetting irrelevant past info, then adding new candidate values gated by the input gate.</p>
+        <div class="math-block">Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ C̃ₜ</div>
+      </div>
+      <div class="theory-card">
+        <h4>Applications</h4>
+        <p>LSTMs excel at tasks requiring long-range memory: language modeling, speech recognition, time-series forecasting, and music generation. They remain relevant as building blocks in many modern architectures.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Dynamic Playground — Gate Simulation</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group">
+          <label for="lstmSpeed">Speed</label>
+          <input type="range" id="lstmSpeed" min="1" max="10" value="5" />
+          <span class="value-badge" id="lstmSpeedVal">5</span>
+        </div>
+        <button class="btn btn-primary" id="btnPlay">▶ Play</button>
+        <button class="btn" id="btnPause">⏸ Pause</button>
+        <button class="btn" id="btnStep">⏭ Step</button>
+        <button class="btn" id="btnLstmReset">↺ Reset</button>
+      </div>
+      <div class="playground-canvas-area">
+        <canvas id="lstmCanvas" width="950" height="480"></canvas>
+      </div>
+      <div style="padding:16px 24px;border-top:1px solid var(--border);">
+        <div class="info-grid">
+          <div class="info-tile"><div class="label">Time Step</div><div class="value" id="infoStep">0</div></div>
+          <div class="info-tile"><div class="label">Cell State</div><div class="value" id="infoCellState">0.00</div></div>
+          <div class="info-tile"><div class="label">Forget Gate</div><div class="value" id="infoForget" style="color:var(--accent-red);">0.00</div></div>
+          <div class="info-tile"><div class="label">Input Gate</div><div class="value" id="infoInputGate" style="color:var(--accent-green);">0.00</div></div>
+          <div class="info-tile"><div class="label">Output Gate</div><div class="value" id="infoOutputGate" style="color:var(--accent-purple);">0.00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/lstm.js"></script>
+{% endblock %}

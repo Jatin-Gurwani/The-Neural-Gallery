@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+  <h2>Explore the Architecture<br/>of Intelligence</h2>
+  <p>Interactive visualizations that deconstruct Deep Learning and Generative AI — concept by concept, layer by layer.</p>
+
+  <div class="concept-grid">
+    {% for item in nav_items %}
+    <a href="{{ item.href }}" class="concept-card">
+      <span class="card-icon">{{ item.icon }}</span>
+      <h3>{{ item.label }}</h3>
+      <p>{{ item.subtitle }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

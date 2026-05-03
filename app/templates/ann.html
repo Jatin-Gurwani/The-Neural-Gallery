@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Artificial Neural Networks</h2>
+  <p>Fire signals through layers, see weights multiply, and watch activation functions reshape outputs.</p>
+</div>
+
+<div class="content-body">
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>The Neuron Model</h4>
+        <p>Each neuron receives inputs, multiplies them by learned weights, adds a bias, and passes the result through an activation function. This simple operation, repeated across layers, can approximate any continuous function.</p>
+        <div class="math-block">y = σ(W · X + b)</div>
+      </div>
+      <div class="theory-card">
+        <h4>Activation Functions</h4>
+        <ul>
+          <li><strong>ReLU:</strong> max(0, x) — fast, sparse, most common</li>
+          <li><strong>Sigmoid:</strong> 1/(1+e⁻ˣ) — squashes to (0,1)</li>
+          <li><strong>Tanh:</strong> (eˣ−e⁻ˣ)/(eˣ+e⁻ˣ) — output in (-1,1)</li>
+        </ul>
+      </div>
+      <div class="theory-card">
+        <h4>Forward Propagation</h4>
+        <p>Data flows from input → hidden → output. At each layer, the weighted sum is computed and activated. The final layer produces the network's prediction.</p>
+      </div>
+      <div class="theory-card">
+        <h4>Why Depth Matters</h4>
+        <p>Each layer adds a level of abstraction. A single hidden layer can approximate functions, but deeper networks learn hierarchical features more efficiently — fewer neurons for equivalent representational power.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Dynamic Playground — Signal Propagation</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group">
+          <label for="activationSelect">Activation</label>
+          <select id="activationSelect">
+            <option value="relu">ReLU</option>
+            <option value="sigmoid">Sigmoid</option>
+            <option value="tanh">Tanh</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label for="hiddenNeurons">Hidden Neurons</label>
+          <input type="range" id="hiddenNeurons" min="2" max="8" value="4" />
+          <span class="value-badge" id="hiddenVal">4</span>
+        </div>
+        <button class="btn btn-primary" id="btnFire">⚡ Fire Signal</button>
+        <button class="btn" id="btnRandomize">↻ Randomize Weights</button>
+      </div>
+      <div class="playground-canvas-area">
+        <canvas id="annCanvas" width="900" height="500"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ann.js"></script>
+{% endblock %}

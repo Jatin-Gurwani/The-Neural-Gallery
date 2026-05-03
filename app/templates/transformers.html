@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Transformers</h2>
+  <p>Type a sentence and watch self-attention reveal which words focus on each other — visualized as a glowing connection matrix.</p>
+</div>
+
+<div class="content-body">
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>Self-Attention Mechanism</h4>
+        <p>Self-attention lets each token in a sequence "look at" every other token to compute a context-aware representation. Unlike RNNs, this happens in <strong>parallel</strong> — no sequential bottleneck.</p>
+        <div class="math-block">Attention(Q,K,V) = softmax(QKᵀ / √dₖ) · V</div>
+      </div>
+      <div class="theory-card">
+        <h4>Query, Key, Value</h4>
+        <ul>
+          <li><strong>Query (Q):</strong> "What am I looking for?"</li>
+          <li><strong>Key (K):</strong> "What do I contain?"</li>
+          <li><strong>Value (V):</strong> "What information do I provide?"</li>
+        </ul>
+        <p style="margin-top:8px;">The dot product of Q and K determines the attention score; this score weights the V vectors.</p>
+      </div>
+      <div class="theory-card">
+        <h4>Multi-Head Attention</h4>
+        <p>Instead of one attention function, Transformers use multiple "heads" that each learn different types of relationships (syntactic, semantic, positional). Their outputs are concatenated and projected.</p>
+      </div>
+      <div class="theory-card">
+        <h4>Why Transformers Won</h4>
+        <p>Parallel computation enables massive scaling. Attention captures long-range dependencies without vanishing gradients. This architecture powers GPT, BERT, ViT, and virtually all modern foundation models.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Dynamic Playground — Step-by-Step Self-Attention</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group" style="flex:1;">
+          <label for="sentenceInput">Sentence</label>
+          <input type="text" id="sentenceInput" value="The cat sat on the mat"
+            style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-body);font-size:0.85rem;outline:none;min-width:300px;" />
+        </div>
+        <button class="btn btn-primary" id="btnNextStep">Next Step ➜</button>
+      </div>
+      
+      <!-- Step Indicator -->
+      <div style="display:flex; justify-content:space-between; padding:16px 32px; border-bottom:1px solid var(--border); background:var(--bg-secondary); font-size:0.8rem; font-weight:600; color:var(--text-muted);">
+        <span id="step1-label" style="color:var(--accent-blue);">1. Tokenization</span>
+        <span id="step2-label">2. Positional Embeddings</span>
+        <span id="step3-label">3. Q, K, V</span>
+        <span id="step4-label">4. Attention Matrix</span>
+      </div>
+
+      <div class="playground-canvas-area" style="flex-direction:column;gap:24px; min-height:400px;">
+        <!-- Step 1: Tokenization View -->
+        <div id="view-tokenization" style="display:none; text-align:center; width:100%;">
+          <p style="color:var(--text-secondary); margin-bottom:16px;">The model breaks the input text into discrete tokens.</p>
+          <div id="tokens-container" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;"></div>
+        </div>
+
+        <!-- Step 2: Embeddings View -->
+        <div id="view-embeddings" style="display:none; text-align:center; width:100%;">
+          <p style="color:var(--text-secondary); margin-bottom:16px;">Each token is mapped to a high-dimensional vector. Positional information is added.</p>
+          <div id="embeddings-container" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; padding-right:12px;"></div>
+        </div>
+
+        <!-- Step 3: QKV View -->
+        <div id="view-qkv" style="display:none; text-align:center; width:100%;">
+          <p style="color:var(--text-secondary); margin-bottom:16px;">Tokens are projected into Queries (What I want), Keys (What I have), and Values (What I offer).</p>
+          <div id="qkv-container" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; padding-right:12px;"></div>
+        </div>
+
+        <!-- Step 4: Attention Matrix View -->
+        <div id="view-attention" style="display:none; flex-direction:column; align-items:center; width:100%;">
+          <p style="color:var(--text-secondary); margin-bottom:16px;">The dot products between Queries and Keys form the attention weights.</p>
+          <canvas id="attnCanvas" width="700" height="400"></canvas>
+          <div id="attnTooltip" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent-green);min-height:20px;text-align:center; margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/transformers.js"></script>
+{% endblock %}

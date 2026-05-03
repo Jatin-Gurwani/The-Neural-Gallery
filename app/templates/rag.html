@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Retrieval-Augmented Generation</h2>
+  <p>Search, vectorize, retrieve, and generate — see the full RAG pipeline visualized as a knowledge retrieval map.</p>
+</div>
+
+<div class="content-body">
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>Why RAG?</h4>
+        <p>LLMs have a knowledge cutoff and can hallucinate. RAG grounds generation in <strong>retrieved evidence</strong> from a knowledge base, ensuring factual, up-to-date, and verifiable responses.</p>
+      </div>
+      <div class="theory-card">
+        <h4>The RAG Pipeline</h4>
+        <ul>
+          <li><strong>Embed:</strong> Query → vector via embedding model</li>
+          <li><strong>Retrieve:</strong> Find nearest document chunks in vector DB</li>
+          <li><strong>Augment:</strong> Inject retrieved context into the prompt</li>
+          <li><strong>Generate:</strong> LLM produces grounded answer</li>
+        </ul>
+      </div>
+      <div class="theory-card">
+        <h4>Vector Similarity</h4>
+        <p>Documents and queries are embedded into the same vector space. Cosine similarity finds the most relevant chunks — the closer two vectors, the more semantically similar they are.</p>
+        <div class="math-block">sim(A,B) = (A·B) / (‖A‖·‖B‖)</div>
+      </div>
+      <div class="theory-card">
+        <h4>Chunking Strategies</h4>
+        <p>Large documents are split into overlapping chunks (e.g. 512 tokens with 50-token overlap). Chunk size affects retrieval precision — too large misses details, too small loses context.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Dynamic Playground — Knowledge Retrieval Simulation</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group" style="flex:1;">
+          <label for="ragQuery">Query</label>
+          <input type="text" id="ragQuery" value="How do neural networks learn?"
+            style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-body);font-size:0.85rem;outline:none;min-width:260px;" />
+        </div>
+        <div class="toolbar-group">
+          <label for="topKRange">Top-K</label>
+          <input type="range" id="topKRange" min="1" max="5" value="3" />
+          <span class="value-badge" id="topKVal">3</span>
+        </div>
+        <button class="btn btn-primary" id="btnSearch">🔍 Search</button>
+      </div>
+      <div class="playground-canvas-area" style="flex-direction:column;gap:16px;">
+        <canvas id="ragCanvas" width="900" height="500"></canvas>
+        <div id="ragResult" style="max-width:800px;width:100%;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:20px;font-size:0.85rem;color:var(--text-secondary);display:none;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-green);margin-bottom:8px;font-weight:600;">LLM Response (Augmented)</div>
+          <div id="ragResponseText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/rag.js"></script>
+{% endblock %}

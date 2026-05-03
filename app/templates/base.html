@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{{ page_description }}" />
+  <title>{{ page_title }} | The Neural Gallery</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  {% block head %}{% endblock %}
+  <script>
+    // Initialize theme before body loads to prevent flickering
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ─── Sidebar Navigation ──────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h1>The <span>Neural</span> Gallery</h1>
+        <p>Deep Learning &amp; GenAI</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/" class="nav-item {% if active_page == 'home' %}active{% endif %}">
+          <span class="nav-icon">◈</span>
+          <div><div class="nav-label">Home</div><div class="nav-sub">Overview</div></div>
+        </a>
+        {% for item in nav_items %}
+        <a href="{{ item.href }}" class="nav-item {% if active_page == item.id %}active{% endif %}">
+          <span class="nav-icon">{{ item.icon }}</span>
+          <div><div class="nav-label">{{ item.label }}</div><div class="nav-sub">{{ item.subtitle }}</div></div>
+        </a>
+        {% endfor %}
+      </nav>
+      <div style="padding:16px 24px; border-top:1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size:0.65rem; color:var(--text-muted);">v1.0</span>
+        <button id="theme-toggle" class="btn" style="padding: 4px 8px; font-size: 1rem; background: transparent; border: none; cursor: pointer;">
+          <span id="theme-icon">☀</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ─── Main Content Area ───────────────────────────────────────── -->
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    
+    function updateThemeIcon() {
+      if (document.documentElement.getAttribute('data-theme') === 'light') {
+        themeIcon.textContent = '☾'; // Moon icon for switching to dark
+      } else {
+        themeIcon.textContent = '☀'; // Sun icon for switching to light
+      }
+    }
+    
+    updateThemeIcon();
+    
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'light') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeIcon();
+    });
+  </script>
+
+  <!-- ─── Chatbot UI ──────────────────────────────────────────────────────── -->
+  <div class="chat-fab" id="chatFab">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+  </div>
+  
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <h3>Neural Assistant</h3>
+      <button class="chat-close" id="chatClose">&times;</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-msg bot">Hi there! Ask me a question about the concepts on this page.</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Type a question..." autocomplete="off">
+      <button id="chatSend">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Make active_page available to client-side scripts
+    window.ACTIVE_PAGE = "{{ active_page|default('home') }}";
+  </script>
+  <script src="/static/js/chatbot.js"></script>
+  
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Convolutional Neural Networks</h2>
+  <p>See how sliding kernels extract features from images — pixel by pixel, filter by filter.</p>
+</div>
+
+<div class="content-body">
+  <!-- ─── Theory Deep-Dive ─────────────────────────────────────────── -->
+  <section>
+    <div class="section-title">Theory Deep-Dive</div>
+    <div class="theory-section">
+      <div class="theory-card">
+        <h4>What Is Convolution?</h4>
+        <p>A convolution slides a small filter (kernel) across an input image, computing element-wise multiplications and summing the results at each position. This produces a <strong>feature map</strong> that highlights specific patterns — edges, textures, or shapes.</p>
+        <div class="math-block">Output(i,j) = Σₘ Σₙ Input(i+m, j+n) × Kernel(m, n) + bias</div>
+      </div>
+      <div class="theory-card">
+        <h4>Key Parameters</h4>
+        <ul>
+          <li><strong>Kernel Size:</strong> Dimensions of the filter (e.g. 3×3, 5×5)</li>
+          <li><strong>Stride:</strong> Step size the kernel moves per position</li>
+          <li><strong>Padding:</strong> Zero-pixels added around the border</li>
+          <li><strong>Output Size:</strong> ⌊(W − K + 2P) / S⌋ + 1</li>
+        </ul>
+      </div>
+      <div class="theory-card">
+        <h4>Why Kernels Work</h4>
+        <p>Different kernel values detect different features. A horizontal edge detector uses positive values on top and negative on bottom. The network <em>learns</em> optimal kernel values during training via backpropagation.</p>
+      </div>
+      <div class="theory-card">
+        <h4>Feature Hierarchy</h4>
+        <p>Early layers detect low-level features (edges, corners). Deeper layers combine these into high-level concepts (eyes, wheels, faces). This hierarchical abstraction is what makes CNNs so powerful for vision tasks.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Dynamic Playground ───────────────────────────────────────── -->
+  <section>
+    <div class="section-title">Dynamic Playground — Interactive Kernel Explorer</div>
+    <div class="playground-wrapper">
+      <div class="playground-toolbar">
+        <div class="toolbar-group">
+          <label for="imageSelect">Input Image</label>
+          <select id="imageSelect">
+            <option value="gradient">Gradient (Default)</option>
+            <option value="/static/images/dummy_cat.png">Dummy Cat</option>
+            <option value="/static/images/dummy_building.png">Dummy Building</option>
+            <option value="upload">Upload Custom...</option>
+          </select>
+          <input type="file" id="imageUpload" accept="image/*" style="display:none;" />
+        </div>
+        <div class="toolbar-group">
+          <label for="kernelSelect">Kernel</label>
+          <select id="kernelSelect">
+            <option value="edge_h">Edge (Horizontal)</option>
+            <option value="edge_v">Edge (Vertical)</option>
+            <option value="sharpen">Sharpen</option>
+            <option value="blur">Box Blur</option>
+            <option value="emboss">Emboss</option>
+            <option value="identity">Identity</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label for="strideRange">Stride</label>
+          <input type="range" id="strideRange" min="1" max="3" value="1" />
+          <span class="value-badge" id="strideVal">1</span>
+        </div>
+        <div class="toolbar-group">
+          <label for="paddingRange">Padding</label>
+          <input type="range" id="paddingRange" min="0" max="2" value="0" />
+          <span class="value-badge" id="paddingVal">0</span>
+        </div>
+        <div class="toolbar-group">
+          <label for="speedRange">Speed</label>
+          <input type="range" id="speedRange" min="1" max="10" value="5" />
+          <span class="value-badge" id="speedVal">5</span>
+        </div>
+        <button class="btn btn-primary" id="btnRun">▶ Run Convolution</button>
+        <button class="btn" id="btnReset">↺ Reset</button>
+      </div>
+
+      <div class="playground-canvas-area" style="flex-direction:column;gap:24px;">
+        <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;justify-content:center;">
+          <!-- Input Matrix -->
+          <div style="text-align:center;">
+            <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Input Image (8×8)</div>
+            <canvas id="inputCanvas" width="320" height="320"></canvas>
+          </div>
+          <!-- Kernel Matrix -->
+          <div style="text-align:center;">
+            <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Kernel</div>
+            <canvas id="kernelCanvas" width="160" height="160"></canvas>
+            <div id="convMath" class="math-block" style="margin-top:12px;font-size:0.75rem;min-height:40px;text-align:left;max-width:280px;"></div>
+          </div>
+          <!-- Output Feature Map -->
+          <div style="text-align:center;">
+            <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Feature Map (Output)</div>
+            <canvas id="outputCanvas" width="320" height="320"></canvas>
+          </div>
+        </div>
+
+        <!-- Info tiles -->
+        <div class="info-grid" style="max-width:700px;width:100%;">
+          <div class="info-tile">
+            <div class="label">Input Size</div>
+            <div class="value" id="infoInput">8 × 8</div>
+          </div>
+          <div class="info-tile">
+            <div class="label">Kernel Size</div>
+            <div class="value" id="infoKernel">3 × 3</div>
+          </div>
+          <div class="info-tile">
+            <div class="label">Output Size</div>
+            <div class="value" id="infoOutput">6 × 6</div>
+          </div>
+          <div class="info-tile">
+            <div class="label">Operations</div>
+            <div class="value" id="infoOps">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/cnn.js"></script>
+{% endblock %}
